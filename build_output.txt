@@ -1,0 +1,19 @@
+  ▲ Next.js 14.2.35
+  - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+Failed to compile.
+
+./app/(authenticated)/DynamicHeader.tsx:33:35
+Type error: Type '"icon"' is not assignable to type '"default" | "sm" | "lg" | undefined'.
+
+[0m [90m 31 |[39m           [33m<[39m[33m/[39m[33mButton[39m[33m>[39m[0m
+[0m [90m 32 |[39m[0m
+[0m[31m[1m>[22m[39m[90m 33 |[39m           [33m<[39m[33mButton[39m variant[33m=[39m[32m"ghost"[39m size[33m=[39m[32m"icon"[39m className[33m=[39m[32m"h-10 w-10 rounded-full overflow-hidden border border-slate-200 hover:bg-slate-50 transition-all hover:-translate-y-0.5 active:scale-95"[39m[33m>[39m[0m
+[0m [90m    |[39m                                   [31m[1m^[22m[39m[0m
+[0m [90m 34 |[39m             [33m<[39m[33mAvatar[39m className[33m=[39m[32m"h-8 w-8"[39m[33m>[39m[0m
+[0m [90m 35 |[39m               [33m<[39m[33mAvatarFallback[39m className[33m=[39m[32m"bg-slate-100 text-slate-600 text-sm font-medium"[39m[33m>[39m[0m
+[0m [90m 36 |[39m                 {userInitials}[0m
+Next.js build worker exited with code: 1 and signal: null

@@ -1,0 +1,75 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/app/providers';
+import { taskApi } from '@/lib/api';
+import { Task as TaskType } from '@/types';
+
+export default function TaskDetailPage() {
+  const router = useRouter();
+  const params = useParams();
+  const taskId = params.id as string;
+
+  const { session, signOut, loading: authLoading } = useAuth();
+  const [task, setTask] = useState<TaskType | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!authLoading && !session) {
+      router.push('/auth/login');
+    }
+  }, [session, authLoading, router]);
+
+  // Load task details
+  useEffect(() => {
+    if (session?.user?.id && taskId) {
+      loadTask();
+    }
+  }, [session, taskId]);
+
+  const loadTask = async () => {
+    try {
+      setLoading(true);
+      const userId = session?.user?.id;
+      if (userId) {
+        const taskData = await taskApi.getTask(userId, taskId);
+        setTask(taskData);
+      }
+    } catch (err) {
+      console.error('Error loading task:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading || authLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!session) {
+    return null;
+  }
+
+  if (!task) {
+    return <div>Task not found</div>;
+  }
+
+  return (
+    <div className="bg-white">
+      <main>
+        <Card>
+          <CardHeader>
+            <h1>Task Details</h1>
+          </CardHeader>
+          <CardContent>
+            <p>{task.title}</p>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}

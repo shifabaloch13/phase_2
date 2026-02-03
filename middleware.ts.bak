@@ -1,0 +1,45 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export function middleware(request: NextRequest) {
+  // Public routes that don't require authentication
+  const publicPaths = ['/', '/auth/login', '/auth/register', '/privacy', '/terms'];
+
+  // Check if the current path is public
+  const isPublicPath = publicPaths.some(path =>
+    request.nextUrl.pathname === path ||
+    request.nextUrl.pathname.startsWith(`${path}/`)
+  );
+
+  // Check for authentication token in cookies (HttpOnly cookie)
+  const token = request.cookies.get('token')?.value;
+
+  // If user is trying to access a protected route without authentication
+  if (!isPublicPath && !token) {
+    // Redirect to login page
+    return NextResponse.redirect(new URL('/auth/login', request.url));
+  }
+
+  // If user is logged in and tries to access login/register pages, redirect to dashboard
+  if (isPublicPath && token &&
+      (request.nextUrl.pathname === '/auth/login' ||
+       request.nextUrl.pathname === '/auth/register')) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  return NextResponse.next();
+}
+
+// See "Matching Paths" below to learn more
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+  ],
+};
